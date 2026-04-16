@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=375, initial-scale=1">
+  <title>Popup Animation</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #111;
+    }
+
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      position: relative;
+      overflow: hidden;
+      background: url('mockframe.png') top left / 375px auto no-repeat;
+      flex-shrink: 0;
+    }
+
+    /* --- Animated elements positioned over the modal --- */
+
+    .thumbnail-container {
+      position: absolute;
+      top: 321px;
+      left: 120px;
+      width: 135px;
+      height: 135px;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    }
+
+    .thumb {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 500ms ease;
+      overflow: hidden;
+    }
+
+    .thumb-gta {
+      background: url('thumb-gta.png') center / cover no-repeat;
+    }
+
+    .thumb-racing {
+      background: url('thumb-racing.png') center / cover no-repeat;
+    }
+
+    .thumb.hidden {
+      opacity: 0;
+    }
+
+    .text-pill {
+      position: absolute;
+      top: 433px;
+      left: 77px;
+      width: 221px;
+      height: 41px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 0.5px solid rgba(0, 0, 0, 0.1);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, 'SF Pro Text', 'SF Pro', system-ui, sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #000;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 1.5px;
+      height: 15px;
+      background: #000;
+      margin-left: 1px;
+      vertical-align: middle;
+      animation: blink 0.6s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="thumbnail-container">
+      <div class="thumb thumb-gta" id="thumb-gta"></div>
+      <div class="thumb thumb-racing hidden" id="thumb-racing"></div>
+    </div>
+    <div class="text-pill">
+      <span id="typed-text"></span><span class="cursor" id="cursor"></span>
+    </div>
+  </div>
+
+  <script>
+    const prompts = [
+      { text: 'Make a GTA game', show: 'thumb-gta', hide: 'thumb-racing' },
+      { text: 'Make a racing game', show: 'thumb-racing', hide: 'thumb-gta' },
+    ];
+
+    const typedTextEl = document.getElementById('typed-text');
+
+    function sleep(ms) {
+      return new Promise(r => setTimeout(r, ms));
+    }
+
+    async function typeText(text) {
+      for (let i = 1; i <= text.length; i++) {
+        typedTextEl.textContent = text.slice(0, i);
+        await sleep(65 + Math.random() * 25);
+      }
+    }
+
+    function setThumb(showId, hideId) {
+      document.getElementById(showId).classList.remove('hidden');
+      document.getElementById(hideId).classList.add('hidden');
+    }
+
+    async function run() {
+      let idx = 0;
+
+      while (true) {
+        const { text, show, hide } = prompts[idx];
+
+        // type the prompt first
+        await typeText(text);
+
+        // after typing completes, reveal the matching thumbnail
+        await sleep(300);
+        setThumb(show, hide);
+
+        // hold so user can read
+        await sleep(2000);
+
+        // clear text
+        typedTextEl.textContent = '';
+        await sleep(400);
+
+        idx = (idx + 1) % prompts.length;
+      }
+    }
+
+    run();
+  </script>
+</body>
+</html>
